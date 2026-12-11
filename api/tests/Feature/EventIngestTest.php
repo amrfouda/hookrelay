@@ -16,3 +16,12 @@ it('stores an event and returns 202', function () {
         'status' => 'pending',
     ]);
 });
+
+it('rejects an event without a type', function () {
+    $payload = ['order_id' => 42, 'amount' => 1000];
+    $response = $this->postJson('/api/events', ['payload' => $payload]);
+
+    $response->assertStatus(422);
+    $response->assertJsonValidationErrors('type');
+    $this->assertDatabaseCount('events', 0);
+});

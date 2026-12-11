@@ -5,9 +5,12 @@ use Illuminate\Http\Request;
 use App\Models\Event;
 
 Route::post('events', function (Request $request) {
-    Event::create([
-        'type' => $request->input('type'),
-        'payload' => $request->input('payload')]);
+    $data = $request->validate([
+        'type' => 'required|string',
+        'payload' => 'array',
+    ]);
+
+    Event::create($data);
 
     return response()->json([], 202);
 });

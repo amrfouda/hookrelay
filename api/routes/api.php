@@ -7,7 +7,7 @@ use App\Models\Event;
 Route::post('events', function (Request $request) {
     $data = $request->validate([
         'type' => 'required|string',
-        'payload' => 'array',
+        'payload' => 'required|array',
     ]);
 
     Event::create($data);

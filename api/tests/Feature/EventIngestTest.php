@@ -25,3 +25,11 @@ it('rejects an event without a type', function () {
     $response->assertJsonValidationErrors('type');
     $this->assertDatabaseCount('events', 0);
 });
+
+it('rejects an event without a payload', function () {
+    $response = $this->postJson('/api/events', ['type' => 'payment.succeeded']);
+
+    $response->assertStatus(422);
+    $response->assertJsonValidationErrors('payload');
+    $this->assertDatabaseCount('events', 0);
+});

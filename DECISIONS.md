@@ -46,3 +46,8 @@ Format: what we chose, why, rejected alternative.
 - Chose: Conventional Commits; `main` only until v1, then one branch per milestone merged by PR; tag per milestone.
 - Why: readable history, CI on every PR.
 - Rejected: free-form commit messages.
+
+## D-010 CI on every push
+- Chose: GitHub Actions runs the tests on every push and pull request, with PostgreSQL as a service.
+- Why: proves the tests pass on a clean machine, catches breakage before it sits in main, and gives the v2 concurrency tests real PostgreSQL.
+- Rejected: running tests only by hand (breakage goes unnoticed, and results depend on my machine).

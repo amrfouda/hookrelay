@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] v1 ingest + schema (test-first)
+- [x] v1 ingest + schema (test-first)
 - [ ] v2 queue + delivering worker
 - [ ] v3 retries, backoff, DLQ, replay
 - [ ] v4 idempotency, signatures, duplicate protection

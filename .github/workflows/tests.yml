@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hookrelay
+          POSTGRES_PASSWORD: hookrelay
+          POSTGRES_DB: hookrelay_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U hookrelay"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: hookrelay
+      DB_PASSWORD: hookrelay
+
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_pgsql, pgsql
+      - run: composer install --no-interaction --prefer-dist
+      - run: php -r "file_exists('.env') || copy('.env.example', '.env');"
+      - run: php artisan key:generate
+      - run: php artisan test

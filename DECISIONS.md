@@ -51,3 +51,13 @@ Format: what we chose, why, rejected alternative.
 - Chose: GitHub Actions runs the tests on every push and pull request, with PostgreSQL as a service.
 - Why: proves the tests pass on a clean machine, catches breakage before it sits in main, and gives the v2 concurrency tests real PostgreSQL.
 - Rejected: running tests only by hand (breakage goes unnoticed, and results depend on my machine).
+
+## D-011 Registered endpoints, event targets one endpoint
+- Chose: receivers are registered in an `endpoints` table; each event carries an `endpoint_id`; the worker looks up the URL.
+- Why: a receiver's secret (v4) needs a home; URLs are checked once, not trusted per request; a URL change touches one row.
+- Rejected: full URL in every event (unsafe and no place for a secret). Fan-out and per-type subscriptions are postponed until the need shows up.
+
+## D-012 Mock receiver is a separate small service
+- Chose: a small FastAPI app in `mock-receiver/` with `POST /hooks` (stores what it gets, answers 200) and `GET /received` (returns everything stored). Flaky behavior is added in v3.
+- Why: tests need a receiver whose behavior we control and can inspect.
+- Rejected: a real or public receiver (can't be made to fail on demand or inspected).

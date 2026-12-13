@@ -6,6 +6,7 @@ use App\Models\Event;
 
 Route::post('events', function (Request $request) {
     $data = $request->validate([
+        'endpoint_id' => 'required|exists:endpoints,id',
         'type' => 'required|string',
         'payload' => 'required|array',
     ]);

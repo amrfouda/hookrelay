@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class Event extends Model
 {
     protected $fillable = [
+        'endpoint_id',
         'type',
-        'payload'];
+        'payload'
+        ];
 
     protected function casts(): array
     {

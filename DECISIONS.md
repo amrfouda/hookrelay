@@ -61,3 +61,14 @@ Format: what we chose, why, rejected alternative.
 - Chose: a small FastAPI app in `mock-receiver/` with `POST /hooks` (stores what it gets, answers 200) and `GET /received` (returns everything stored). Flaky behavior is added in v3.
 - Why: tests need a receiver whose behavior we control and can inspect.
 - Rejected: a real or public receiver (can't be made to fail on demand or inspected).
+
+## D-013 Claim with status and timestamp, not a long lock
+- Chose: the worker claims an event with a short transaction (`FOR UPDATE SKIP LOCKED`), sets `processing` and `claimed_at`, commits, then does the HTTP call. A stale `processing` event can be claimed again.
+- Why: no database connection is held during the HTTP call; a crashed worker can't leave an event stuck forever.
+- Rejected: holding the row lock for the whole delivery (ties up connections, long transactions).
+- Accepted cost: a crash after the receiver answered but before `delivered` is saved gives a duplicate delivery (D-007; v4 handles it).
+
+## D-014 Worker tests build their schema from Laravel's migrations
+- Chose: the worker's test database gets its tables by running the Laravel migrations.
+- Why: one source of truth for the schema; a column added in `api/` shows up in the worker's tests automatically.
+- Rejected: copying table definitions into Python test code (drifts silently).
